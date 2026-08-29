@@ -1,53 +1,89 @@
-# Project Title
+# AI Interview Simulator
 
-A short description of what this project does and who it's for.
+A comprehensive, polished AI-powered interview practice application built with Next.js, TypeScript, and Tailwind CSS.
 
-## 🚀 Getting Started
+## Features
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
+### Core Functionality
+- **Job Selection**: 35+ careers across 5 categories (Technology, Business, Healthcare, Engineering, Other)
+- **Difficulty Levels**: 4 levels - Beginner (5 min), Intermediate (10 min), Advanced (15 min), Expert (20 min)
+- **Interview Modes**: Standard, Behavioral, Technical, Rapid Fire, Stress, and Custom
+- **Interviewer Personalities**: Friendly, Professional, Serious, Challenging, Intimidating
+- **Voice Options**: 6 voice types using Web Speech API synthesis
 
-### Prerequisites
+### Adaptive AI Interviewing
+- Follow-up questions based on user responses
+- Difficulty-adjusted question complexity
+- Detection of vague or weak answers
+- Pressure questions at higher difficulty levels
+- Job-specific technical questions
 
-What things you need to install the software and how to install them:
+### Scoring & Feedback
+- 6-category scoring: Communication, Confidence, Relevance, Technical Knowledge, Problem Solving, Conciseness
+- STAR framework analysis for behavioral questions
+- Detailed strengths and improvement suggestions
+- Performance history tracking
 
+### User Experience
+- Modern dark theme UI with glassmorphism effects
+- Smooth animations and transitions
+- Voice input with speech recognition
+- Real-time timer with visual feedback
+- Interview transcript view
+- Performance dashboard with graphs
+
+## Getting Started
+
+1. Navigate to the project directory:
 ```bash
-# Example prerequisite command
-python --version
+cd interview-simulator
 ```
 
-### Installation
-
-Step-by-step instructions to get a development environment running:
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/basic-cs.git
-   ```
-2. Navigate to the project directory:
-   ```bash
-   cd basic-cs
-   ```
-3. Install dependencies:
-   ```bash
-   # Add installation command here
-   ```
-
-## 🛠️ Usage
-
-Explain how to use the project here:
-
-```python
-# Example code snippet
-```
-
-## 🧪 Running Tests
-
-Explain how to run the automated tests for this system:
-
+2. Install dependencies:
 ```bash
-# Add test commands here
+npm install
 ```
 
-## 📝 License
+3. Run the development server:
+```bash
+npm run dev
+```
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Tech Stack
+
+- **Framework**: Next.js 16 with App Router
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **Icons**: Lucide React
+- **Speech**: Web Speech API (synthesis & recognition)
+- **State Management**: React Context + useReducer
+- **Storage**: localStorage for persistence
+
+## Project Structure
+
+```
+interview-simulator/
+├── src/
+│   ├── app/                 # Next.js app router pages
+│   ├── components/          # React components
+│   │   ├── SetupScreen.tsx
+│   │   ├── InterviewScreen.tsx
+│   │   ├── ResultsScreen.tsx
+│   │   ├── TranscriptScreen.tsx
+│   │   ├── DashboardScreen.tsx
+│   │   └── Header.tsx
+│   ├── context/             # React context for state management
+│   ├── data/                # Job and question data
+│   ├── lib/                 # Utility functions
+│   │   ├── interview-engine.ts
+│   │   ├── speech.ts
+│   │   └── storage.ts
+│   └── types/               # TypeScript type definitions
+└── package.json
+```
+
+## License
+
+MIT
