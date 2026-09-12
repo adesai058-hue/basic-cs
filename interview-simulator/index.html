@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interview Simulator — Practice. Perform. Improve.</title>
+  <meta name="description" content="A realistic AI mock-interview experience: pick a job and difficulty, face an adaptive voice interviewer, and get scored feedback." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div id="app">
+
+    <!-- ================= HOME ================= -->
+    <section id="screen-home" class="screen active">
+      <header class="topbar">
+        <div class="logo"><span class="logo-mark">🎤</span><div><div class="logo-name">Interview Simulator</div><div class="logo-tag">Practice. Perform. Improve.</div></div></div>
+        <div class="topbar-note" id="home-stt-note" hidden>⚠️ For full voice support, use Chrome or Edge.</div>
+      </header>
+
+      <div class="hero">
+        <h1>Your personal <span class="grad">interviewer</span> is waiting.</h1>
+        <p class="hero-sub">Pick a career, choose how brutal you want it, and face a voice-driven interviewer that listens, follows up, and scores you like the real thing.</p>
+        <div class="hero-cta">
+          <button id="btn-start" class="btn btn-primary btn-lg">Start Interview →</button>
+          <div id="start-summary" class="start-summary"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h2>1 · Choose difficulty</h2><p>The interviewer's personality, pace, patience and follow-up behavior all change.</p></div>
+        <div id="diff-grid" class="diff-grid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h2>2 · Choose your job</h2><p>Each role has its own question bank, expected skills and scoring criteria.</p></div>
+        <div id="job-grid" class="job-grid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>Previous interviews</h2>
+          <button id="btn-clear-history" class="btn btn-ghost btn-sm" hidden>Clear all</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+        <div id="history-empty" class="empty-note">No interviews yet. Your results will appear here after your first session.</div>
+      </div>
+
+      <footer class="foot">
+        Built for realistic practice · Voice works best in Chrome/Edge · Everything runs locally in your browser
+      </footer>
+    </section>
+
+    <!-- ================= PREFLIGHT ================= -->
+    <section id="screen-preflight" class="screen">
+      <div class="pf-wrap">
+        <button id="btn-pf-back" class="btn btn-ghost btn-sm">← Back</button>
+
+        <div class="pf-card">
+          <div class="pf-head">
+            <div class="pf-avatar">🧑‍💼</div>
+            <div>
+              <div class="pf-kicker">You're about to meet</div>
+              <div id="pf-persona-name" class="pf-name"></div>
+              <div id="pf-persona-title" class="pf-role"></div>
+            </div>
+          </div>
+
+          <blockquote id="pf-intro-quote" class="pf-quote"></blockquote>
+          <div id="pf-persona-style" class="pf-style"></div>
+
+          <div class="pf-meta">
+            <div class="pf-meta-row"><span>Role</span><b id="pf-job"></b></div>
+            <div class="pf-meta-row"><span>Difficulty</span><b id="pf-diff"></b></div>
+            <div class="pf-meta-row"><span>Time per answer</span><b id="pf-time"></b></div>
+            <div class="pf-meta-row"><span>Session length</span><b id="pf-rounds"></b></div>
+          </div>
+
+          <div class="pf-length">
+            <span class="pf-length-label">Interview length</span>
+            <div class="seg">
+              <button class="seg-btn" data-len="short">Short</button>
+              <button class="seg-btn active" data-len="standard">Standard</button>
+              <button class="seg-btn" data-len="full">Full panel</button>
+            </div>
+          </div>
+
+          <div class="pf-settings">
+            <div class="set-row">
+              <label for="voice-select">Interviewer voice</label>
+              <select id="voice-select"></select>
+            </div>
+            <div class="set-row">
+              <label for="toggle-voice">Speak questions aloud</label>
+              <input type="checkbox" id="toggle-voice" checked />
+            </div>
+            <div class="set-row">
+              <label for="toggle-cues">Sound cues (ticks, chimes)</label>
+              <input type="checkbox" id="toggle-cues" checked />
+            </div>
+          </div>
+
+          <div class="pf-mic">
+            <button id="btn-mic-test" class="btn btn-ghost btn-sm">🎙 Test microphone</button>
+            <span id="mic-test-result" class="mic-result"></span>
+          </div>
+
+          <div id="pf-warn" class="warn-box" hidden></div>
+
+          <button id="btn-begin" class="btn btn-primary btn-lg btn-block">Enter the interview room →</button>
+          <p class="pf-tip">Tip: answers are scored on clarity, specificity, relevance, structure and confidence. Use real examples with real numbers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INTERVIEW ================= -->
+    <section id="screen-interview" class="screen">
+      <header class="iv-top">
+        <div class="iv-chips">
+          <span id="iv-job-chip" class="chip"></span>
+          <span id="iv-diff-chip" class="chip"></span>
+        </div>
+        <div class="iv-top-right">
+          <span id="iv-session-time" class="mono">0:00</span>
+          <button id="btn-mute" class="icon-btn" title="Mute interviewer voice">🔊</button>
+          <button id="btn-quit" class="btn btn-ghost btn-sm">End interview</button>
+        </div>
+      </header>
+
+      <div class="iv-main">
+        <div class="iv-interviewer">
+          <div id="iv-avatar" class="orb" data-mode="idle">
+            <div class="orb-glow"></div>
+            <div class="orb-icon">🧑‍💼</div>
+          </div>
+          <div class="iv-persona">
+            <div id="iv-persona-name" class="iv-pname"></div>
+            <div id="iv-persona-title" class="iv-prole"></div>
+          </div>
+          <div id="wave" class="wave" aria-hidden="true"></div>
+        </div>
+
+        <div class="iv-state" id="iv-state-label"></div>
+
+        <div class="q-card">
+          <div class="q-meta">
+            <span id="iv-category-badge" class="q-badge"></span>
+            <span id="iv-followup-badge" class="q-badge fu-badge" hidden>↳ Follow-up</span>
+            <span id="iv-progress" class="q-progress"></span>
+          </div>
+          <p id="iv-question" class="q-text"></p>
+        </div>
+
+        <div class="timer-row">
+          <div class="timer-ring">
+            <svg viewBox="0 0 72 72" width="72" height="72">
+              <circle cx="36" cy="36" r="30" class="ring-bg" />
+              <circle id="timer-arc" cx="36" cy="36" r="30" class="ring-arc ok" />
+            </svg>
+            <span id="timer-num" class="timer-num mono">0:00</span>
+          </div>
+          <div class="timer-label">answer time<br /><span class="timer-hint">auto-submits at zero</span></div>
+        </div>
+
+        <div class="transcript">
+          <p id="iv-transcript-final" class="tr-final"></p>
+          <p id="iv-transcript-interim" class="tr-interim"></p>
+        </div>
+
+        <div id="iv-hint" class="hint-chip" hidden>
+          <span class="hint-icon">💡</span><span id="iv-hint-text"></span>
+        </div>
+
+        <div id="iv-banner" class="warn-box slim" hidden></div>
+
+        <div class="iv-controls">
+          <button id="btn-mic" class="mic-btn" aria-pressed="false" title="Cut to answer / finish answer (Space)">
+            <span class="mic-dot"></span>
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4Zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V21h2v-2.06A8 8 0 0 0 20 11h-2Z"/></svg>
+          </button>
+          <div class="ctl-group">
+            <button id="btn-finish" class="btn btn-primary">Finish answer</button>
+            <button id="btn-repeat" class="btn btn-ghost">↻ Repeat question</button>
+            <button id="btn-hint" class="btn btn-ghost">💡 Hint</button>
+            <button id="btn-type" class="btn btn-ghost">⌨ Type instead</button>
+            <button id="btn-skip" class="btn btn-ghost btn-sm">Skip</button>
+          </div>
+        </div>
+
+        <div id="typed-panel" class="typed-panel" hidden>
+          <textarea id="typed-input" rows="3" placeholder="Type your answer here…"></textarea>
+          <button id="btn-typed-submit" class="btn btn-primary">Submit answer</button>
+        </div>
+
+        <div id="iv-log" class="iv-log"></div>
+      </div>
+    </section>
+
+    <!-- ================= RESULTS ================= -->
+    <section id="screen-results" class="screen">
+      <div class="res-wrap">
+        <div class="res-head">
+          <div>
+            <div class="pf-kicker">Interview evaluation</div>
+            <h1 id="res-title" class="res-title"></h1>
+            <div id="res-subtitle" class="res-subtitle"></div>
+            <span id="res-incomplete" class="chip chip-warn" hidden>Partial — ended early</span>
+          </div>
+          <button id="btn-home" class="btn btn-ghost btn-sm">← Home</button>
+        </div>
+
+        <div class="res-grid">
+          <div class="res-card res-overall-card">
+            <div class="res-ring">
+              <svg viewBox="0 0 128 128" width="150" height="150">
+                <circle cx="64" cy="64" r="54" class="ring-bg big" />
+                <circle id="res-ring-arc" cx="64" cy="64" r="54" class="ring-arc big ok" />
+              </svg>
+              <div class="res-ring-center"><span id="res-overall" class="res-num mono">0</span><span class="res-den">/100</span></div>
+            </div>
+            <div id="res-grade" class="grade-badge"></div>
+            <p id="res-grade-note" class="res-grade-note"></p>
+            <div id="res-meta" class="res-meta"></div>
+          </div>
+
+          <div class="res-card">
+            <h3 class="res-h3">Score breakdown</h3>
+            <div id="res-dims" class="res-dims"></div>
+            <div id="res-skills" class="res-skills"></div>
+          </div>
+        </div>
+
+        <div class="res-card">
+          <h3 class="res-h3">Question-by-question</h3>
+          <div id="res-questions" class="res-questions"></div>
+        </div>
+
+        <div class="res-actions">
+          <button id="btn-retry" class="btn btn-primary">Retry same setup</button>
+          <button id="btn-download" class="btn btn-ghost">⬇ Download transcript</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- modal -->
+  <div id="modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="modal-title"></h3><button id="btn-modal-x" class="icon-btn">✕</button></div>
+      <p id="modal-text" class="modal-text"></p>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" class="btn btn-ghost"></button>
+        <button id="btn-modal-ok" class="btn btn-primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
